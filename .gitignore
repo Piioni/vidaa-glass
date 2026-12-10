@@ -1,0 +1,6 @@
+build/
+backup/
+wallpapers/*
+!wallpapers/README.md
+node_modules/
+__pycache__/
