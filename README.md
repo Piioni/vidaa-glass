@@ -105,7 +105,8 @@ Everything personal is a constant at the top of `src/home.js`:
 | What | Who | License |
 |---|---|---|
 | Root chain, SDK adapter (`vendor/native-platform-75u8qtuk.js`), native entry, boot postinst, `switch-home.sh` | [alvidaa](https://github.com/carteakey/alvidaa) by Kartikey Chauhan | MIT |
-| The scaffold `src/home.js` started from | Free My TV contributors | MIT |
+| The native home component `src/home.js` started from | Free My TV by [JacksonDCollins](https://github.com/JacksonDCollins) | MIT |
+| 75U8QTUK port of Free My TV (the SDK adapter's model build) | [Kingpandacc](https://github.com/Kingpandacc) | MIT |
 | App logos (SVG) | [Simple Icons](https://simpleicons.org) | CC0 1.0 (logos are trademarks of their owners) |
 | PC input icon | [Lucide](https://lucide.dev) | ISC |
 | Nuvio logo | [NuvioMedia/NuvioTVSmart](https://github.com/NuvioMedia/NuvioTVSmart) | GPL-3.0 (trademark of NuvioMedia) |
