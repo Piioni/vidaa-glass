@@ -60,7 +60,7 @@
   // Todas: apps that sit after the inputs on their row, and the order of the remaining apps (keyed like APP_ICONS;
   // apps not listed keep the TV's order after these)
   var INPUT_ROW_APPS = ["nuvio"];
-  var APP_ORDER = ["appletv", "hbomax", "spotify", "spotifymusicpodcasts", "appstore", "twitch", "tvbrowser"];
+  var APP_ORDER = ["appletv", "hbomax", "twitch", "spotify", "spotifymusicpodcasts", "appstore", "tvbrowser"];
   // the consoles: the home switches to them when they power on (Preferencias > Cambio automático)
   var AUTO_INPUTS = ["hdmi1", "hdmi2"];
   var AUTO_SWITCH_MS = 5000;
