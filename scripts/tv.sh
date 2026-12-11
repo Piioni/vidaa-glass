@@ -65,7 +65,7 @@ case "$1" in
     echo "$sum" | tv 'cat > /var/local/alvidaa/candidate.md5'
     # Each UI restart can race VIDAA Plus' consent check, so swap candidate->candidate
     # in one restart; rollback + install is only the fallback when the stock app.js is installed.
-    tv '/bin/sh /var/local/alvidaa/switch-home.sh update >/dev/null 2>&1'
+    tv '/bin/sh /var/local/alvidaa/switch-home.sh update >/dev/null 2>&1' || true  # a FAIL is read from switch.done below
     done_msg=$(tv 'cat /var/local/alvidaa/switch.done')
     case "$done_msg" in
       OK*) ;;
