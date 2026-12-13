@@ -1,7 +1,7 @@
 #!/bin/bash
 # VIDAA Glass helper for a rooted Hisense U7Q PRO (firmware Q0804), over root SSH on port 8008.
 #   tv.sh deploy              build, upload the candidate, swap it in (one UI restart), verify md5, then `screens`
-#   tv.sh screens             replace screenshots/ with a fresh home, todas and prefs set
+#   tv.sh screens             replace screenshots/ with a fresh home, all-apps and prefs set
 #   tv.sh assets              upload wallpapers/, build/{blur,thumb,inputs,apps,shine.png} to the TV asset dir
 #   tv.sh key K[:N] ...       tap keys in order, e.g. `key up right:2 enter` (up down left right enter back home);
 #                             refuses unless a screenshot shows Minimal Glass first (--force: you checked it)
@@ -48,7 +48,7 @@ import sys
 from PIL import Image
 im = Image.open(sys.argv[1]).convert("L")
 x = 86
-for label in ["Inicio", "Todas", "Ajustes", "Preferencias"]:
+for label in ["Home", "All", "Settings", "Preferences"]:
     w = round(len(label) * 13.5 + 48)
     box = im.crop((x + w // 2 - 30, 92, x + w // 2 + 30, 116))
     if sum(box.histogram()[186:]) < 30: sys.exit(1)

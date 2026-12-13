@@ -11,7 +11,7 @@ browser page.
 
 | All apps and inputs | Preferences |
 |---|---|
-| ![Todas](screenshots/todas.jpg) | ![Preferencias](screenshots/prefs.jpg) |
+| ![All](screenshots/todas.jpg) | ![Preferences](screenshots/prefs.jpg) |
 
 ![Wallpapers](screenshots/wallpapers.jpg)
 
@@ -19,18 +19,18 @@ browser page.
 
 - **Home**: a glass dock with up to 6 favorites, a clock card, and a wallpaper gallery that crossfades every 10 minutes
   and on every return home.
-- **Todas (all)**: favorites, then inputs, then the remaining apps, each section on its own rows. Uniform dark tiles
+- **All**: favorites, then inputs, then the remaining apps, each section on its own rows. Uniform dark tiles
   with brand-colored logos.
 - **Inputs**: named tiles for what is plugged in (e.g. "Switch 2", "PC"), a green dot when a device has signal, and
   **automatic input switching** when a console powers on while the home is showing (can be turned off).
-- **Preferencias**: hide apps and inputs, choose and reorder favorites, pick a wallpaper (or none), toggle automatic
+- **Preferences**: hide apps and inputs, choose and reorder favorites, pick a wallpaper (or none), toggle automatic
   switching, and see the installed version.
-- **Ajustes**: opens the TV's settings over a blurred wallpaper instead of a black screen.
+- **Settings**: opens the TV's settings over a blurred wallpaper instead of a black screen.
 - **Consent screen**: if VIDAA re-opens its privacy screen only because the declined ACR consent ("enhanced viewing")
   is never stored, the home closes it without ticking anything. This is the same rule VIDAA applies itself in the USA.
   Any other consent change is left for you.
 
-The UI text is in Spanish (the author's language). Strings live in `src/home.js`.
+The UI text is in English. Strings live in `src/home.js`.
 
 ### Device extras (optional, in `device/`)
 
@@ -98,7 +98,7 @@ Everything personal is a constant at the top of `src/home.js`:
 
 - `GALLERY`: wallpapers (id, label, file).
 - `INPUTS`, `INPUT_ORDER`: input names, tiles and order; `AUTO_INPUTS`: which inputs trigger automatic switching.
-- `APP_ICONS`: app name → tile image; `INPUT_ROW_APPS`, `APP_ORDER`: placement in Todas.
+- `APP_ICONS`: app name → tile image; `INPUT_ROW_APPS`, `APP_ORDER`: placement in All.
 
 ## Credits
 
