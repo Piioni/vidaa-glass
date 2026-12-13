@@ -34,9 +34,10 @@ APPS = {
     "browser": (("tv", "dark"), "FFFFFF"),
     "stremio": (("svg", "stremio"), "685CEE"),
     "twitch": (("svg", "twitch"), "9146FF"),
+    "jellyfin": (("svg", "jellyfin"), "00A4DC"),
     "nuvio": (("mark", "nuvio/app_logo_wordmark.png"), None),   # NuvioMedia/NuvioTVSmart assets/brand
 }
-GLYPHS = {"youtube", "netflix", "spotify", "tvchannels", "stremio", "twitch", "nuvio"}
+GLYPHS = {"youtube", "netflix", "spotify", "tvchannels", "stremio", "twitch", "nuvio", "jellyfin"}
 # keep only the yellow "TV" of the TV Channels icon, not the white "CHANNELS ▶" line
 ONLY_YELLOW = {"tvchannels"}
 

@@ -47,7 +47,8 @@
   // stripped ("TV Channels▶" -> "tvchannels", "Disney+" -> "disney")
   var APP_ICONS = { tvchannels: "tvchannels.png", youtube: "youtube.png", netflix: "netflix.png", disney: "disney.png",
     primevideo: "prime.png", spotify: "spotify.png", spotifymusicpodcasts: "spotify.png", appletv: "appletv.png", hbomax: "hbomax.png",
-    appstore: "appstore.png", tvbrowser: "browser.png", stremio: "stremio.png", twitch: "twitch.png", nuvio: "nuvio.png" };
+    appstore: "appstore.png", tvbrowser: "browser.png", stremio: "stremio.png", twitch: "twitch.png", nuvio: "nuvio.png",
+    jellyfin: "jellyfin.png" };
   // Inputs are keyed by the TV's sourceId ("HDMI1", "AirPlay", ...). Names and device types come from the TV:
   // the name you gave the input in the TV settings, else the HDMI-CEC device name, else "HDMI 1".
   // INPUT_ORDER: sourceIds placed first; the rest follow with connected HDMI devices first, then the TV's order.
