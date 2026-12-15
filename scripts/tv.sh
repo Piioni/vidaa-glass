@@ -40,19 +40,27 @@ PY
 shot() { tv 'rm -f /tmp/shot.jpg; /usr/local/bin/screenshot /tmp shot.jpg'; sleep 6; tv 'cat /tmp/shot.jpg' > "$1"; }
 
 # Keys go to whatever is on screen: a vendor dialog (EULA, PIN) once got its consents ticked.
-# Only press keys when the Minimal Glass nav capsule is visible: bright label text at all 4 tab centres.
+# Only press keys when the Minimal Glass nav capsule is visible: bright label text at all 4 tab centres,
+# in any of the UI languages.
 ensure_home() {
   local img; img=$(mktemp --suffix=.png); shot "$img"
-  python3 - "$img" <<'PY' || { echo "refusing keys: Minimal Glass is not on screen (see $img)"; exit 3; }
-import sys
+  python3 - "$img" "$ROOT/src/home.js" <<'PY' || { echo "refusing keys: Minimal Glass is not on screen (see $img)"; exit 3; }
+import re, sys
 from PIL import Image
 im = Image.open(sys.argv[1]).convert("L")
-x = 86
-for label in ["Home", "All", "Settings", "Preferences"]:
-    w = round(len(label) * 13.5 + 48)
-    box = im.crop((x + w // 2 - 30, 92, x + w // 2 + 30, 116))
-    if sum(box.histogram()[186:]) < 30: sys.exit(1)
-    x += w
+# the tab labels and tabWidth of every language in STRINGS (src/home.js)
+src = open(sys.argv[2], encoding="utf-8").read()
+TABS = [(re.findall(r'"([^"]*)"', labels), float(char))
+        for char, labels in re.findall(r'tabWidth: ([0-9.]+),[^\n]*\n\s*tabs: \[([^\]]*)\]', src)]
+def shown(labels, char):
+    x = 86
+    for label in labels:
+        w = round(len(label) * char + 48)
+        box = im.crop((x + w // 2 - 30, 92, x + w // 2 + 30, 116))
+        if sum(box.histogram()[186:]) < 30: return False
+        x += w
+    return True
+if not TABS or not any(shown(labels, char) for labels, char in TABS): sys.exit(1)
 PY
   rm -f "$img"
 }

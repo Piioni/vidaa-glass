@@ -24,13 +24,16 @@ browser page.
 - **Inputs**: named tiles for what is plugged in (e.g. "Switch 2", "PC"), a green dot when a device has signal, and
   **automatic input switching** when a console powers on while the home is showing (can be turned off).
 - **Preferences**: hide apps and inputs, choose and reorder favorites, pick a wallpaper (or none), toggle automatic
-  switching, and see the installed version.
+  switching, choose the language, and see the installed version.
 - **Settings**: opens the TV's settings over a blurred wallpaper instead of a black screen.
 - **Consent screen**: if VIDAA re-opens its privacy screen only because the declined ACR consent ("enhanced viewing")
   is never stored, the home closes it without ticking anything. This is the same rule VIDAA applies itself in the USA.
   Any other consent change is left for you.
 
-The UI text is in English. Strings live in `src/home.js`.
+The UI comes in English, Spanish, Ukrainian, German, French, Portuguese, Simplified Chinese, Japanese, Hindi and Arabic
+(Preferences > Language; English until you choose). Arabic text runs right to left, the layout itself is not mirrored.
+The text of each language is in the `STRINGS` table in `src/home.js`; a new language is one more entry there and in
+`LANGS`.
 
 ### Device extras (optional, in `device/`)
 
