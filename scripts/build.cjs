@@ -27,7 +27,7 @@ const PARTS = [
   path.join(VENDOR, 'native-entry.js')
 ];
 
-// Shown in Preferencias > Acerca de: the nearest tag, plus commits since it and a dirty mark.
+// Shown in Preferences > About: the nearest tag, plus commits since it and a dirty mark.
 function version() {
   try {
     return require('node:child_process').execSync('git describe --tags --always --dirty', { cwd: ROOT, encoding: 'utf8' }).trim();

@@ -34,9 +34,10 @@ APPS = {
     "browser": (("tv", "dark"), "FFFFFF"),
     "stremio": (("svg", "stremio"), "685CEE"),
     "twitch": (("svg", "twitch"), "9146FF"),
+    "jellyfin": (("svg", "jellyfin"), "00A4DC"),
     "nuvio": (("mark", "nuvio/app_logo_wordmark.png"), None),   # NuvioMedia/NuvioTVSmart assets/brand
 }
-GLYPHS = {"youtube", "netflix", "spotify", "tvchannels", "stremio", "twitch", "nuvio"}
+GLYPHS = {"youtube", "netflix", "spotify", "tvchannels", "stremio", "twitch", "nuvio", "jellyfin"}
 # keep only the yellow "TV" of the TV Channels icon, not the white "CHANNELS ▶" line
 ONLY_YELLOW = {"tvchannels"}
 
@@ -93,7 +94,11 @@ INPUTS = {
     "in-airplay": ("svg:airplayvideo", "AirPlay", "FFFFFF"),
     "in-hdmi3": ("hdmi", "HDMI 3", "FFFFFF"),
 }
-FONT = "/usr/share/fonts/google-noto/NotoSans-SemiBold.ttf"
+# Noto Sans SemiBold (OFL): the Linux system copy, or build/fonts/ (from github.com/notofonts/notofonts.github.io,
+# fonts/NotoSans/hinted/ttf/NotoSans-SemiBold.ttf) on macOS
+FONT = next((str(p) for p in (Path("/usr/share/fonts/google-noto/NotoSans-SemiBold.ttf"),
+                              ROOT / "build" / "fonts" / "NotoSans-SemiBold.ttf") if p.exists()),
+            "NotoSans-SemiBold.ttf")
 
 
 def joycon(size=600):
@@ -189,12 +194,14 @@ def main(src_dir, out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
     missing = [n for n, ((k, _), _) in APPS.items() if k == "tv" and not (src_dir / n).exists()]
     if missing:
-        sys.exit("missing TV icon sources in %s: %s (see the header of this script)" % (src_dir, ", ".join(missing)))
-    for name in APPS:
+        # an app this TV does not have (e.g. regional) needs no tile
+        print("skipping, no TV icon source in %s: %s (see the header of this script)" % (src_dir, ", ".join(missing)))
+    names = [n for n in APPS if n not in missing]
+    for name in names:
         render(name, src_dir, out_dir)
     for name in INPUTS:
         render_input(name, out_dir)
-    print("wrote %d tiles to %s" % (len(APPS) + len(INPUTS), out_dir))
+    print("wrote %d tiles to %s" % (len(names) + len(INPUTS), out_dir))
 
 
 if __name__ == "__main__":

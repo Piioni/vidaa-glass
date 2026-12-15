@@ -12,7 +12,10 @@ from PIL import Image, ImageDraw, ImageFont
 SS = 4                      # supersampling factor
 W, H = 400, 240             # final size; the home clips the corners
 K, OX, OY = 1.15, 85, 5     # glyphs are drawn on a 200x200 grid, scaled and centred
-FONT = "/usr/share/fonts/google-noto/NotoSans-SemiBold.ttf"
+# Noto Sans SemiBold: the Linux system copy, or build/fonts/ on macOS (see scripts/app-icons.py)
+FONT = next((str(p) for p in (Path("/usr/share/fonts/google-noto/NotoSans-SemiBold.ttf"),
+                              Path(__file__).resolve().parent.parent / "build" / "fonts" / "NotoSans-SemiBold.ttf")
+             if p.exists()), "NotoSans-SemiBold.ttf")
 WHITE = (255, 255, 255, 255)
 
 GRADIENTS = {
@@ -81,6 +84,31 @@ def glyph(kind, d, number=None):
         d.line(s(140, 50, 140, 122), fill=WHITE, width=8 * SS)
         d.ellipse(s(62, 124, 94, 150), fill=WHITE)
         d.ellipse(s(112, 110, 144, 136), fill=WHITE)
+    elif kind == "game":
+        # gamepad: rounded body, d-pad on the left, two buttons on the right
+        d.rounded_rectangle(s(36, 66, 164, 136), radius=34 * SS, outline=WHITE, width=w)
+        d.line(s(60, 101, 88, 101), fill=WHITE, width=8 * SS)
+        d.line(s(74, 87, 74, 115), fill=WHITE, width=8 * SS)
+        d.ellipse(s(118, 84, 134, 100), fill=WHITE)
+        d.ellipse(s(132, 102, 148, 118), fill=WHITE)
+    elif kind == "pc":
+        d.rounded_rectangle(s(46, 50, 154, 124), radius=10 * SS, outline=WHITE, width=w)
+        d.line(s(100, 124, 100, 144), fill=WHITE, width=w)
+        d.line(s(74, 148, 126, 148), fill=WHITE, width=w)
+
+
+GLYPH = 128   # glyph-<kind>.png: the glyph alone on transparency, for tiles whose label home.js draws itself
+
+
+def render_glyph(kind):
+    img = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0))
+    glyph(kind, ImageDraw.Draw(img))
+    img = img.crop(img.getbbox())
+    k = (GLYPH - 8) / max(img.size)
+    img = img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)
+    out = Image.new("RGBA", (GLYPH, GLYPH), (0, 0, 0, 0))
+    out.alpha_composite(img, ((GLYPH - img.width) // 2, (GLYPH - img.height) // 2))
+    return out
 
 
 def render(kind, number=None):
@@ -99,12 +127,18 @@ def main(out_dir):
     for n in range(1, 5):
         render("hdmi", n).save(out / ("hdmi%d.png" % n))
         names.append("hdmi%d" % n)
-    sheet = Image.new("RGBA", (6 * 420, 2 * 260), (30, 30, 34, 255))
+    glyphs = ("tv", "av", "airplay", "mirror", "media", "music", "hdmi", "game", "pc")
+    for kind in glyphs:
+        render_glyph(kind).save(out / ("glyph-" + kind + ".png"))
+    sheet = Image.new("RGBA", (6 * 420, 4 * 260), (30, 30, 34, 255))
     for i, name in enumerate(names):
         icon = Image.open(out / (name + ".png"))
         sheet.paste(icon, ((i % 6) * 420 + 10, (i // 6) * 260 + 10), icon)
+    for i, kind in enumerate(glyphs):
+        icon = Image.open(out / ("glyph-" + kind + ".png"))
+        sheet.paste(icon, ((i % 6) * 420 + 146, (2 + i // 6) * 260 + 66), icon)
     sheet.save(out / "_sheet.png")
-    print("wrote %d icons to %s" % (len(names), out))
+    print("wrote %d icons and %d glyphs to %s" % (len(names), len(glyphs), out))
 
 
 if __name__ == "__main__":

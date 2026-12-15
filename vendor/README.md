@@ -13,7 +13,7 @@ To update, copy the files again and record the new commit here.
 
 ## simple-icons/
 
-`youtube.svg`, `netflix.svg`, `spotify.svg`, `appletv.svg`, `airplayvideo.svg`, `stremio.svg`, `twitch.svg` from Simple Icons 16.39.0
+`youtube.svg`, `netflix.svg`, `spotify.svg`, `appletv.svg`, `airplayvideo.svg`, `stremio.svg`, `twitch.svg`, `jellyfin.svg` from Simple Icons 16.39.0
 (https://simpleicons.org, CC0 1.0 for the SVG data; the logos remain trademarks of their owners),
 used by `scripts/app-icons.py` for the app tiles.
 
