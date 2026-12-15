@@ -630,6 +630,24 @@
       return L.gallery;
     }
 
+    // The TV's local time. The engine's own time zone is not the TV's (the vendor UI never reads it: it works local
+    // time out from the TV's settings), so the offset comes from the SDK; the engine's zone is only the fallback.
+    // tvNow() is a Date whose UTC fields hold the TV's local time, the way the SDK's own dates do.
+    var clockOffset = null;
+    function syncClock() {
+      var engine = new Date();
+      clockOffset = -engine.getTimezoneOffset() * 60000;
+      try {
+        var date = root._V_SDK_ && root._V_SDK_.biz && root._V_SDK_.biz.date;
+        var local = date && typeof date.getLocalLongTime === "function" ? Number(date.getLocalLongTime()) : NaN;   // seconds
+        if (isFinite(local) && local > 0) clockOffset = (local - Math.ceil(engine.getTime() / 1000)) * 1000;
+      } catch (error) { root.AlvidaaHomeError = "clock: " + String(error && error.message || error); }
+    }
+    function tvNow() {
+      if (clockOffset === null) syncClock();
+      return new Date(new Date().getTime() + clockOffset);
+    }
+
     function readEulaLog() {
       try { var v = sdk.storage.get("alvidaa.eulaLog"); v = typeof v === "string" ? JSON.parse(v) : v; return v && v.page ? v : null; }
       catch (error) { return null; }
@@ -648,8 +666,8 @@
       root.AlvidaaEulaHooked = true;
       var timer = null, tries = 0;
       function save(entry) {
-        var d = new Date();
-        entry.at = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + " " + d.getDate() + "/" + (d.getMonth() + 1);
+        var d = tvNow();
+        entry.at = ("0" + d.getUTCHours()).slice(-2) + ":" + ("0" + d.getUTCMinutes()).slice(-2) + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1);
         try { sdk.storage.set("alvidaa.eulaLog", entry); } catch (error) { root.AlvidaaHomeError = "eula log: " + String(error); }
         try { biz.file.writeSync("alvidaa-eula.log", JSON.stringify(entry), biz.file.PATH.UI); } catch (error) { /* SSH copy is optional */ }
         if (root.AlvidaaNativeActive) root.AlvidaaNativeActive.eulaLog = entry;
@@ -693,7 +711,7 @@
         var wallIndex = typeof prefs.wallIndex === "number" && isFinite(prefs.wallIndex) ? prefs.wallIndex : Math.floor(Math.random() * GALLERY.length);
         return {
           apps: [], sources: [], view: "home", zone: "shelf", index: 0,
-          now: new Date(), width: root.innerWidth || 1920,
+          now: tvNow(), width: root.innerWidth || 1920,
           lang: LANGS.indexOf(prefs.lang) >= 0 ? prefs.lang : "en",
           status: ["starting"],   // a STRINGS key and its values, or plain text from the TV
           favorites: Array.isArray(prefs.favorites) ? prefs.favorites.map(String) : null,
@@ -744,10 +762,14 @@
             root.AlvidaaHomeError = "start: " + String(error && error.message || error);
             this.status = ["startFailed", String(error && error.message || error)];
           }
-          // the clock shows minutes; only touching `now` on a new minute avoids re-rendering every second
+          // the clock shows minutes; only touching `now` on a new minute avoids re-rendering every second.
+          // The offset is read again then, so a change of the TV's time settings shows within a minute.
+          syncClock();
+          this.now = tvNow();
           this._clock = setInterval(function () {
-            var d = new Date();
-            if (d.getMinutes() !== vm.now.getMinutes()) vm.now = d;
+            if (tvNow().getUTCMinutes() === vm.now.getUTCMinutes()) return;
+            syncClock();
+            vm.now = tvNow();
           }, 1000);
           this._rotateTimer = setInterval(function () { vm.rotate(); }, ROTATE_MS);
           // Poll only the input list (local SDK) and touch `sources` only when a physical input's signal, name or
@@ -1329,8 +1351,8 @@
 
           // --- home: clean corner clock, legible through a soft diagonal shade ---
           if (home) {
-            var time = ("0" + this.now.getHours()).slice(-2) + ":" + ("0" + this.now.getMinutes()).slice(-2);
-            var longDate = L.date(L.days[this.now.getDay()], this.now.getDate(), L.months[this.now.getMonth()]);
+            var time = ("0" + this.now.getUTCHours()).slice(-2) + ":" + ("0" + this.now.getUTCMinutes()).slice(-2);
+            var longDate = L.date(L.days[this.now.getUTCDay()], this.now.getUTCDate(), L.months[this.now.getUTCMonth()]);
             nodes.push(h("div", { style: {
               position: "absolute", left: "0", top: "0", width: "100%", height: "100%",
               background: "linear-gradient(240deg, rgba(8,10,14,.62) 0%, rgba(8,10,14,.25) 18%, rgba(8,10,14,0) 34%)"
