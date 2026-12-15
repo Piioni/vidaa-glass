@@ -60,6 +60,9 @@
   // TV input icon font name -> glyph-<name>.png (scripts/input-icons.py)
   var INPUT_GLYPHS = { "v-op-ic-game": "game", "v-op-ic-hdmi": "hdmi", "v-op-ic-tv": "tv", "v-op-ic-airplay": "airplay",
     "v-op-ic-cast": "mirror", "v-op-ic-content-sharing": "media", "v-op-ic-music": "music", "v-op-ic-avs": "av" };
+  // First and last drawn row of each glyph in its 56px box (the HDMI plug is 26px tall, the phone 52px): an input
+  // tile centres what is visible, not the box. Measured on the files scripts/input-icons.py writes.
+  var GLYPH_INK = { hdmi: [15, 41], game: [14, 42], av: [19, 36], media: [7, 49], pc: [3, 53] };
   var AUTO_SWITCH_MS = 5000;
   var SIGNAL_POLL_MS = 2000;   // input list re-read while the home shows (a signal change is not known to emit an event)
   // Measured on Q0804: file:///hisenseUI/... paints (it resolves through the UI's var/local symlinks),
@@ -1053,7 +1056,7 @@
               : /\bpc\b|computer|laptop|monitor/i.test(hint) ? "pc"
               : isHdmi(input) ? "hdmi" : /^AVS?$/i.test(input.sourceId) ? "av" : "media";
           }
-          return INPUT_ICONS + "glyph-" + glyph + ".png";
+          return glyph;
         },
         inputTiles: function (all) {
           var vm = this;
@@ -1061,11 +1064,13 @@
             var sid = String(source.sourceId), label = vm.sourceName(source);
             var pinned = INPUT_ORDER.indexOf(sid);
             var device = isHdmi(source) && !!(source.deviceName && String(source.deviceName).trim());
+            var glyph = vm.inputGlyph(source);
             return {
               appId: "__alvidaa_input__" + sid,
               appName: label,
               __port: vm.sourcePort(source, label),
-              __glyph: vm.inputGlyph(source),
+              __glyph: INPUT_ICONS + "glyph-" + glyph + ".png",
+              __ink: GLYPH_INK[glyph] || [2, 54],
               __alvidaaSource: source,
               __named: true,   // input tiles draw their own name
               __key: sid, __live: isPhysical(source) && signalOf(source),
@@ -1548,19 +1553,34 @@
               // the TV's own name for what is plugged in, over the device-type glyph; the port underneath
               // a name longer than one line (~16 characters at 26px in 230px) wraps to two smaller lines
               // when there is no port line under it (translated sharing inputs, e.g. "Screen Sharing over Wi-Fi")
-              var twoLines = !input.__port && String(label).length > 15;
-              var nameY = input.__port ? 80 : twoLines ? 72 : 90;
-              children.push(h("div", { style: box((tw - 56) / 2, input.__port ? 18 : twoLines ? 14 : 24, 56, 56, {
-                backgroundImage: "url(" + JSON.stringify(input.__glyph) + ")",
-                backgroundSize: "100% 100%", backgroundRepeat: "no-repeat"
-              }) }, []));
-              children.push(h("div", { style: box(10, nameY, tw - 20, twoLines ? 54 : 34, twoLines
-                ? { fontSize: 21, lineHeight: 27, color: "#FFFFFF", whiteSpace: "normal", overflow: "hidden" }
-                : { fontSize: 26, lineHeight: 34, color: "#FFFFFF", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" })
-              }, [label]));
-              if (input.__port) children.push(h("div", { style: box(10, nameY + 34, tw - 20, 26, {
-                fontSize: 19, lineHeight: 26, color: "rgba(242,243,245,.55)", whiteSpace: "nowrap", overflow: "hidden"
-              }) }, [input.__port]));
+              var small = !input.__port && String(label).length > 15;
+              // Glyph and text are centred in the tile as one block, whatever the number of lines. The block is
+              // measured by what is drawn: the glyph's own rows at the top, and at the bottom the last baseline,
+              // so the space under the letters (`under`) is added on top to balance it.
+              var ink = input.__ink, under = input.__port ? 5 : small ? 4 : 6;
+              var flow = function (more) {
+                var style = {};
+                Object.keys(more).forEach(function (key) { style[key] = typeof more[key] === "number" ? more[key] * scale + "px" : more[key]; });
+                return style;
+              };
+              children.push(h("div", { style: box(0, 0, tw, th, { display: "flex", alignItems: "center" }) }, [
+                h("div", { style: flow({ width: tw, paddingTop: under }) }, [
+                  h("div", { style: flow({ position: "relative", height: ink[1] - ink[0] }) }, [
+                    h("div", { style: box((tw - 56) / 2, -ink[0], 56, 56, {
+                      backgroundImage: "url(" + JSON.stringify(input.__glyph) + ")",
+                      backgroundSize: "100% 100%", backgroundRepeat: "no-repeat"
+                    }) }, [])
+                  ]),
+                  h("div", { style: flow(small
+                    ? { marginTop: 4, marginLeft: 10, marginRight: 10, fontSize: 21, lineHeight: 27, maxHeight: 54, color: "#FFFFFF",
+                      whiteSpace: "normal", overflow: "hidden" }
+                    : { marginTop: 4, marginLeft: 10, marginRight: 10, fontSize: 26, lineHeight: 34, color: "#FFFFFF",
+                      whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" })
+                  }, [label]),
+                  input.__port ? h("div", { style: flow({ marginLeft: 10, marginRight: 10, fontSize: 19, lineHeight: 26,
+                    color: "rgba(242,243,245,.55)", whiteSpace: "nowrap", overflow: "hidden" }) }, [input.__port]) : null
+                ].filter(Boolean))
+              ]));
             } else if (!icon && value) {
               children.push(h("div", { style: box(8, th / 2 - 40, tw - 16, 40, {
                 fontSize: 26, lineHeight: 40, color: ink2, whiteSpace: "nowrap", overflow: "hidden"
